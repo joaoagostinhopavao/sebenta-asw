@@ -23,21 +23,16 @@ Neste LAB opcional, o projeto evolui para uma arquitetura de API REST moderna e 
 
 Para gerar e validar *JSON Web Tokens* é preciso uma biblioteca externa — a API padrão do Java não inclui suporte nativo para JWT. Neste LAB usa-se a biblioteca **JJWT** (*Java JWT*, ver [Apêndice B](apendiceB.qmd)).
 
-**Onde descarregar**: a biblioteca está disponível no Maven Central (procurar por `io.jsonwebtoken jjwt`). É preciso descarregar os três artefactos seguintes (exemplo para a versão `0.13.0`):
+**Onde descarregar**: são precisos quatro ficheiros JAR, três do JJWT (versão `0.13.0`) e um da biblioteca *Gson* (versão `2.15.0`), que o `jjwt-gson` usa para ler e escrever o JSON do *token*. Cada ligação descarrega diretamente o ficheiro a partir do Maven Central, o repositório oficial das bibliotecas Java:
 
-- `jjwt-api-0.13.0.jar`
-- `jjwt-impl-0.13.0.jar`
-- `jjwt-jackson-0.13.0.jar`
+- [`jjwt-api-0.13.0.jar`](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-api/0.13.0/jjwt-api-0.13.0.jar)
+- [`jjwt-impl-0.13.0.jar`](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-impl/0.13.0/jjwt-impl-0.13.0.jar)
+- [`jjwt-gson-0.13.0.jar`](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-gson/0.13.0/jjwt-gson-0.13.0.jar)
+- [`gson-2.15.0.jar`](https://repo1.maven.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar)
 
-O `jjwt-jackson` usa a biblioteca *Jackson* para ler e escrever o JSON do *token*, por isso é preciso descarregar também os seus três JAR (procurar por `com.fasterxml.jackson.core` no Maven Central):
+As vulnerabilidades conhecidas de uma biblioteca (identificadas por um código CVE) mudam com o tempo. Antes de usar uma biblioteca num projeto real, convém confirmar se existe uma versão mais recente e se a versão escolhida tem vulnerabilidades registadas, por exemplo em [OSV.dev](https://osv.dev).
 
-- `jackson-databind-2.12.7.1.jar`
-- `jackson-core-2.12.7.jar`
-- `jackson-annotations-2.12.7.jar`
-
-São estas as versões que o JJWT 0.13.0 declara; uma versão 2.x mais recente do *Jackson* também funciona, desde que os três JAR sejam da mesma versão.
-
-**Onde colocar os ficheiros JAR**: copiar os seis ficheiros para `src/main/webapp/WEB-INF/lib` — o mesmo sítio já usado antes para o *driver* JDBC (ver [Apêndice G](apendiceD4.qmd)).
+**Onde colocar os ficheiros JAR**: copiar os quatro ficheiros para `src/main/webapp/WEB-INF/lib` — o mesmo sítio já usado antes para o *driver* JDBC (ver [Apêndice G](apendiceD4.qmd)).
 
 Depois de copiar os ficheiros:
 

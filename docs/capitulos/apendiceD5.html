@@ -340,20 +340,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="sec-apD5-passo1" class="level3" data-number="H.1.2">
 <h3 data-number="H.1.2" class="anchored" data-anchor-id="sec-apD5-passo1"><span class="header-section-number">H.1.2</span> Passo 5.1: Acrescentar uma Biblioteca JWT</h3>
 <p>Para gerar e validar <em>JSON Web Tokens</em> é preciso uma biblioteca externa — a API padrão do Java não inclui suporte nativo para JWT. Neste LAB usa-se a biblioteca <strong>JJWT</strong> (<em>Java JWT</em>, ver <a href="../capitulos/apendiceB.html">Apêndice B</a>).</p>
-<p><strong>Onde descarregar</strong>: a biblioteca está disponível no Maven Central (procurar por <code>io.jsonwebtoken jjwt</code>). É preciso descarregar os três artefactos seguintes (exemplo para a versão <code>0.13.0</code>):</p>
+<p><strong>Onde descarregar</strong>: são precisos quatro ficheiros JAR, três do JJWT (versão <code>0.13.0</code>) e um da biblioteca <em>Gson</em> (versão <code>2.15.0</code>), que o <code>jjwt-gson</code> usa para ler e escrever o JSON do <em>token</em>. Cada ligação descarrega diretamente o ficheiro a partir do Maven Central, o repositório oficial das bibliotecas Java:</p>
 <ul>
-<li><code>jjwt-api-0.13.0.jar</code></li>
-<li><code>jjwt-impl-0.13.0.jar</code></li>
-<li><code>jjwt-jackson-0.13.0.jar</code></li>
+<li><a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-api/0.13.0/jjwt-api-0.13.0.jar"><code>jjwt-api-0.13.0.jar</code></a></li>
+<li><a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-impl/0.13.0/jjwt-impl-0.13.0.jar"><code>jjwt-impl-0.13.0.jar</code></a></li>
+<li><a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-gson/0.13.0/jjwt-gson-0.13.0.jar"><code>jjwt-gson-0.13.0.jar</code></a></li>
+<li><a href="https://repo1.maven.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar"><code>gson-2.15.0.jar</code></a></li>
 </ul>
-<p>O <code>jjwt-jackson</code> usa a biblioteca <em>Jackson</em> para ler e escrever o JSON do <em>token</em>, por isso é preciso descarregar também os seus três JAR (procurar por <code>com.fasterxml.jackson.core</code> no Maven Central):</p>
-<ul>
-<li><code>jackson-databind-2.12.7.1.jar</code></li>
-<li><code>jackson-core-2.12.7.jar</code></li>
-<li><code>jackson-annotations-2.12.7.jar</code></li>
-</ul>
-<p>São estas as versões que o JJWT 0.13.0 declara; uma versão 2.x mais recente do <em>Jackson</em> também funciona, desde que os três JAR sejam da mesma versão.</p>
-<p><strong>Onde colocar os ficheiros JAR</strong>: copiar os seis ficheiros para <code>src/main/webapp/WEB-INF/lib</code> — o mesmo sítio já usado antes para o <em>driver</em> JDBC (ver <a href="../capitulos/apendiceD4.html">Apêndice G</a>).</p>
+<p>As vulnerabilidades conhecidas de uma biblioteca (identificadas por um código CVE) mudam com o tempo. Antes de usar uma biblioteca num projeto real, convém confirmar se existe uma versão mais recente e se a versão escolhida tem vulnerabilidades registadas, por exemplo em <a href="https://osv.dev">OSV.dev</a>.</p>
+<p><strong>Onde colocar os ficheiros JAR</strong>: copiar os quatro ficheiros para <code>src/main/webapp/WEB-INF/lib</code> — o mesmo sítio já usado antes para o <em>driver</em> JDBC (ver <a href="../capitulos/apendiceD4.html">Apêndice G</a>).</p>
 <p>Depois de copiar os ficheiros:</p>
 <ol type="1">
 <li>Parar o servidor Tomcat</li>

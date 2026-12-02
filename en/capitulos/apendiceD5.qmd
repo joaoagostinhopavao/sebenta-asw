@@ -23,21 +23,16 @@ In this optional LAB, the project evolves towards a modern, stateless REST API a
 
 Generating and validating *JSON Web Tokens* requires an external library — the standard Java API includes no native JWT support. This LAB uses the **JJWT** library (*Java JWT*, see [Appendix B](apendiceB.qmd)).
 
-**Where to download it**: the library is available on Maven Central (search for `io.jsonwebtoken jjwt`). The following three artifacts need to be downloaded (example for version `0.13.0`):
+**Where to download it**: four JAR files are needed, three from JJWT (version `0.13.0`) and one from the *Gson* library (version `2.15.0`), which `jjwt-gson` uses to read and write the *token*'s JSON. Each link downloads the file directly from Maven Central, the official repository of Java libraries:
 
-- `jjwt-api-0.13.0.jar`
-- `jjwt-impl-0.13.0.jar`
-- `jjwt-jackson-0.13.0.jar`
+- [`jjwt-api-0.13.0.jar`](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-api/0.13.0/jjwt-api-0.13.0.jar)
+- [`jjwt-impl-0.13.0.jar`](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-impl/0.13.0/jjwt-impl-0.13.0.jar)
+- [`jjwt-gson-0.13.0.jar`](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-gson/0.13.0/jjwt-gson-0.13.0.jar)
+- [`gson-2.15.0.jar`](https://repo1.maven.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar)
 
-`jjwt-jackson` uses the *Jackson* library to read and write the *token*'s JSON, so its three JARs must also be downloaded (search for `com.fasterxml.jackson.core` on Maven Central):
+The known vulnerabilities of a library (identified by a CVE code) change over time. Before using a library in a real project, it is worth checking whether a newer version exists and whether the chosen version has any recorded vulnerabilities, for example on [OSV.dev](https://osv.dev).
 
-- `jackson-databind-2.12.7.1.jar`
-- `jackson-core-2.12.7.jar`
-- `jackson-annotations-2.12.7.jar`
-
-These are the versions JJWT 0.13.0 declares; a more recent 2.x version of *Jackson* also works, as long as the three JARs are of the same version.
-
-**Where to place the JAR files**: copy the six files to `src/main/webapp/WEB-INF/lib` — the same location already used earlier for the JDBC *driver* (see [Appendix G](apendiceD4.qmd)).
+**Where to place the JAR files**: copy the four files to `src/main/webapp/WEB-INF/lib` — the same location already used earlier for the JDBC *driver* (see [Appendix G](apendiceD4.qmd)).
 
 After copying the files:
 
