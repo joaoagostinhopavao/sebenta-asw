@@ -23,7 +23,7 @@ In this optional LAB, the project evolves towards a modern, stateless REST API a
 
 Generating and validating *JSON Web Tokens* requires an external library — the standard Java API includes no native JWT support. This LAB uses the **JJWT** library (*Java JWT*, see [Appendix B](apendiceB.qmd)).
 
-**Where to download it**: four JAR files are needed, three from JJWT (version `0.13.0`) and one from the *Gson* library (version `2.15.0`), which `jjwt-gson` uses to read and write the *token*'s JSON. Each file has two links: "download" saves the JAR directly from Maven Central, the official repository of Java libraries; "vulnerabilities" opens the page for that version on [deps.dev](https://deps.dev), without downloading anything.
+**Where to download it**: four JAR files are needed, three from JJWT (version `0.13.0`) and one from the *Gson* library (version `2.15.0`), which `jjwt-gson` uses to read and write the *token*'s JSON. Each file has two links: "download" downloads the JAR directly from Maven Central, the official repository of Java libraries; "vulnerabilities" opens the page for that version on [deps.dev](https://deps.dev), without downloading anything.
 
 - `jjwt-api-0.13.0.jar`: [download](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-api/0.13.0/jjwt-api-0.13.0.jar) · [vulnerabilities](https://deps.dev/maven/io.jsonwebtoken%3Ajjwt-api/0.13.0)
 - `jjwt-impl-0.13.0.jar`: [download](https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-impl/0.13.0/jjwt-impl-0.13.0.jar) · [vulnerabilities](https://deps.dev/maven/io.jsonwebtoken%3Ajjwt-impl/0.13.0)
