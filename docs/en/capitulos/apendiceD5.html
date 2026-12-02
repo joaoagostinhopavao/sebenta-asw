@@ -341,14 +341,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="sec-apD5-step1-en" class="level3" data-number="H.1.2">
 <h3 data-number="H.1.2" class="anchored" data-anchor-id="sec-apD5-step1-en"><span class="header-section-number">H.1.2</span> Step 5.1: Add a JWT Library</h3>
 <p>Generating and validating <em>JSON Web Tokens</em> requires an external library — the standard Java API includes no native JWT support. This LAB uses the <strong>JJWT</strong> library (<em>Java JWT</em>, see <a href="../capitulos/apendiceB.html">Appendix B</a>).</p>
-<p><strong>Where to download it</strong>: four JAR files are needed, three from JJWT (version <code>0.13.0</code>) and one from the <em>Gson</em> library (version <code>2.15.0</code>), which <code>jjwt-gson</code> uses to read and write the <em>token</em>’s JSON. Each link downloads the file directly from Maven Central, the official repository of Java libraries:</p>
+<p><strong>Where to download it</strong>: four JAR files are needed, three from JJWT (version <code>0.13.0</code>) and one from the <em>Gson</em> library (version <code>2.15.0</code>), which <code>jjwt-gson</code> uses to read and write the <em>token</em>’s JSON. Each file has two links: “download” saves the JAR directly from Maven Central, the official repository of Java libraries; “vulnerabilities” opens the page for that version on <a href="https://deps.dev">deps.dev</a>, without downloading anything.</p>
 <ul>
-<li><a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-api/0.13.0/jjwt-api-0.13.0.jar"><code>jjwt-api-0.13.0.jar</code></a></li>
-<li><a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-impl/0.13.0/jjwt-impl-0.13.0.jar"><code>jjwt-impl-0.13.0.jar</code></a></li>
-<li><a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-gson/0.13.0/jjwt-gson-0.13.0.jar"><code>jjwt-gson-0.13.0.jar</code></a></li>
-<li><a href="https://repo1.maven.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar"><code>gson-2.15.0.jar</code></a></li>
+<li><code>jjwt-api-0.13.0.jar</code>: <a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-api/0.13.0/jjwt-api-0.13.0.jar">download</a> · <a href="https://deps.dev/maven/io.jsonwebtoken%3Ajjwt-api/0.13.0">vulnerabilities</a></li>
+<li><code>jjwt-impl-0.13.0.jar</code>: <a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-impl/0.13.0/jjwt-impl-0.13.0.jar">download</a> · <a href="https://deps.dev/maven/io.jsonwebtoken%3Ajjwt-impl/0.13.0">vulnerabilities</a></li>
+<li><code>jjwt-gson-0.13.0.jar</code>: <a href="https://repo1.maven.org/maven2/io/jsonwebtoken/jjwt-gson/0.13.0/jjwt-gson-0.13.0.jar">download</a> · <a href="https://deps.dev/maven/io.jsonwebtoken%3Ajjwt-gson/0.13.0">vulnerabilities</a></li>
+<li><code>gson-2.15.0.jar</code>: <a href="https://repo1.maven.org/maven2/com/google/code/gson/gson/2.15.0/gson-2.15.0.jar">download</a> · <a href="https://deps.dev/maven/com.google.code.gson%3Agson/2.15.0">vulnerabilities</a></li>
 </ul>
-<p>The known vulnerabilities of a library (identified by a CVE code) change over time. Before using a library in a real project, it is worth checking whether a newer version exists and whether the chosen version has any recorded vulnerabilities, for example on <a href="https://osv.dev">OSV.dev</a>.</p>
+<p>The known vulnerabilities of a library (identified by a CVE or GHSA code) change over time. The page for each version lists, under <em>Security Advisories</em>, those on record at that moment; the <em>Versions</em> tab of the same page shows whether a newer version exists. It is worth making this check before using a library in a real project.</p>
 <p><strong>Where to place the JAR files</strong>: copy the four files to <code>src/main/webapp/WEB-INF/lib</code> — the same location already used earlier for the JDBC <em>driver</em> (see <a href="../capitulos/apendiceD4.html">Appendix G</a>).</p>
 <p>After copying the files:</p>
 <ol type="1">
