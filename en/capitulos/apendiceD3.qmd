@@ -16,13 +16,13 @@ In [Appendix E](apendiceD2.qmd), the session check was written directly inside `
 3. Map the Filter to the *endpoints* that should be protected, through the `@WebFilter` annotation:
 
 ```java
-@WebFilter(urlPatterns = {"/country", "/capital"})
+@WebFilter(urlPatterns = {"/country"})
 public class AuthenticationFilter implements Filter {
     // ...
 }
 ```
 
-Note that this mapping is an explicit list of protected *URLs* — unlike a `/*`-style pattern with exceptions, here only the *endpoints* listed in `urlPatterns` go through the Filter. Without the `@WebFilter` annotation, the Filter remains defined as a class, but is never executed by the server.
+Note that this mapping is an explicit list of protected *URLs* — unlike a `/*`-style pattern with exceptions, here only the *endpoints* listed in `urlPatterns` go through the Filter. `/capital` stays public; protecting this *endpoint* is optional (see [Appendix G](apendiceD4.qmd)). Without the `@WebFilter` annotation, the Filter remains defined as a class, but is never executed by the server.
 
 ### Step 3.2: Implement the Verification Logic in the Filter {#sec-apD3-step2-en}
 

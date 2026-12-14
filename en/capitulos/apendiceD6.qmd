@@ -22,7 +22,7 @@ This LAB assumes the session-based *backend* built in LABs 1 to 4 ([Appendix D](
 <script src="js/countries.js"></script>
 ```
 
-Since the pages are now served by Tomcat itself (rather than opened directly as a local file), `fetch()` requests can use simple relative *URLs*, with no leading slash — exactly the same pattern already used in the HTML forms from the previous LABs (`action="login"`, `action="countryEdit"`): they resolve automatically relative to the current page, within the same *host* and the same context (`CapitaisAPI`), with no cross-origin (*CORS*) problem at all.
+Since the pages are now served by Tomcat itself (rather than opened directly as a local file), `fetch()` requests can use simple relative *URLs*, with no leading slash — exactly the same pattern already used in the HTML forms from the previous LABs (`action="login"`, `action="countryedit"`): they resolve automatically relative to the current page, within the same *host* and the same context (`CapitaisAPI`), with no cross-origin (*CORS*) problem at all.
 
 ### Step 6.2: A Small Addition to the *Backend* — Listing the Available Codes {#sec-apD6-step2-en}
 
@@ -77,7 +77,7 @@ This *Servlet* does nothing new on the data side — it reuses `getCountryCodes(
 Since this listing is, just like each country's data, information reserved for authenticated users, add `/countrycodes` to the mapping of `AuthenticationFilter` ([Appendix F](apendiceD3.qmd)):
 
 ```java
-@WebFilter(urlPatterns = {"/country", "/countrycodes", "/countryEdit"})
+@WebFilter(urlPatterns = {"/country", "/countrycodes", "/countryedit", "/usercreate"})
 ```
 
 This LAB assumes that protection for `/capital` was not enabled (it stayed public, as allowed — "optionally" — in [Appendix G](apendiceD4.qmd)): the `capital.html` page keeps working without *login*.
@@ -192,7 +192,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 Note that the visible text of the two links — "Entrar" and "Sair" — stays in Portuguese: these links belong to the shared navigation bar first built in [Chapter 2](cap02.qmd) and reused throughout [Appendix A](apendiceA.qmd), and its screenshots were never retaken in this English edition.
 
-This `localStorage` is only a convenience for the interface — it is not, in any way, real security. What still decides whether a request to `/country`, `/countrycodes` or `/countryEdit` is accepted is `AuthenticationFilter`, on the server side (see [Appendix F](apendiceD3.qmd)). If someone opens the *browser*'s developer tools and manually changes this value, the worst that happens is seeing a button that should not be there — protected requests still get a `401` response from the server.
+This `localStorage` is only a convenience for the interface — it is not, in any way, real security. What still decides whether a request to `/country`, `/countrycodes` or `/countryedit` is accepted is `AuthenticationFilter`, on the server side (see [Appendix F](apendiceD3.qmd)). If someone opens the *browser*'s developer tools and manually changes this value, the worst that happens is seeing a button that should not be there — protected requests still get a `401` response from the server.
 
 Since `paises-editar.html` only makes sense for someone with an active session, add a simple check at the start of `js/countries-edit.js` (see [Step 6.7](#sec-apD6-step7-en)):
 
@@ -226,7 +226,7 @@ if (isAuthenticated()) {
       const table = document.querySelector("#countries-table");
       countries.forEach(function (country) {
         const row = document.createElement("tr");
-        row.innerHTML = "<td>" + country.code + "</td><td>" + country.name + "</td><td>" + country.capital + "</td>";
+        row.innerHTML = "<td>" + country.ccode + "</td><td>" + country.country + "</td><td>" + country.capital + "</td>";
         table.appendChild(row);
       });
     });
@@ -282,7 +282,7 @@ document.querySelector("#form-capital").addEventListener("submit", function (eve
 In `paises-editar.html`, give the three forms `id`s (`form-insert`, `form-update`, `form-delete`) and add a single message area, shared by all three:
 
 ```html
-<form class="row g-3 col-lg-6" method="POST" action="/countryEdit" id="form-insert">
+<form class="row g-3 col-lg-6" method="POST" action="/countryedit" id="form-insert">
   ...
 </form>
 ...
@@ -302,7 +302,7 @@ function submitOperation(form, successMessage) {
 
     const body = new URLSearchParams(new FormData(form));
 
-    fetch("countryEdit", {
+    fetch("countryedit", {
       method: "POST",
       body: body
     })

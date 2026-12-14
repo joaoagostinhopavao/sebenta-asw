@@ -16,13 +16,13 @@ No [Apêndice E](apendiceD2.qmd), a verificação da sessão ficou escrita diret
 3. Mapear o Filtro aos *endpoints* que se querem proteger, através da anotação `@WebFilter`:
 
 ```java
-@WebFilter(urlPatterns = {"/country", "/capital"})
+@WebFilter(urlPatterns = {"/country"})
 public class AuthenticationFilter implements Filter {
     // ...
 }
 ```
 
-Note-se que este mapeamento é uma lista explícita de *URLs* protegidas — ao contrário de um padrão do tipo `/*` com exceções, aqui só os *endpoints* indicados em `urlPatterns` passam pelo Filtro. Sem a anotação `@WebFilter`, o Filtro fica definido como classe, mas nunca é executado pelo servidor.
+Note-se que este mapeamento é uma lista explícita de *URLs* protegidas — ao contrário de um padrão do tipo `/*` com exceções, aqui só os *endpoints* indicados em `urlPatterns` passam pelo Filtro. O `/capital` fica público; proteger este *endpoint* é opcional (ver [Apêndice G](apendiceD4.qmd)). Sem a anotação `@WebFilter`, o Filtro fica definido como classe, mas nunca é executado pelo servidor.
 
 ### Passo 3.2: Implementar a Lógica de Verificação no Filtro {#sec-apD3-passo2}
 

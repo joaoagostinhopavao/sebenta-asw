@@ -24,7 +24,9 @@ Antes de tocar em código Java, é preciso criar previamente uma base de dados r
 - `username` (`VARCHAR`, chave primária)
 - `password` (`VARCHAR`)
 
-Nesta fase, e só para simplificar, as palavras-passe podem ficar guardadas em texto simples. Numa aplicação real, deveriam ser guardadas em formato *hash* (por exemplo, SHA-256), nunca em texto simples.
+Inserir diretamente na tabela `users` (por exemplo, com uma instrução SQL) o utilizador `javaee`, com a palavra-passe `asw2026`, usado nos LABs anteriores.
+
+Nesta fase, e só para simplificar, as palavras-passe podem ficar guardadas em texto simples. Mas numa aplicação real nunca se guardam assim, e na versão final do projeto têm de estar guardadas em formato *hash* (ver [Passo 4.8](#sec-apD4-passo8)). Por isso, convém declarar a coluna `password` com espaço suficiente (`VARCHAR(255)`).
 
 ### Passo 4.2: Configurar JDBC e Atualizar o `DBDAO` {#sec-apD4-passo2}
 
@@ -97,11 +99,11 @@ A `LoginServlet` ([Apêndice E](apendiceD2.qmd)) deixa de usar credenciais fixas
 - Confirmar que o utilizador existe
 - Validar a palavra-passe
 
-**Nota de segurança**: nesta fase, para simplificar, pode usar-se comparação direta (texto simples). Mais tarde, deve implementar-se o mesmo com *hashing*, tanto no armazenamento como na validação.
+**Nota de segurança**: nesta fase, para simplificar, pode usar-se comparação direta (texto simples). Na versão final do projeto, o mesmo tem de ser implementado com *hashing*, tanto no armazenamento como na validação (ver [Passo 4.8](#sec-apD4-passo8)).
 
 ### Passo 4.4: Criar um *Endpoint* CRUD com POST e o Parâmetro `operation` {#sec-apD4-passo4}
 
-Para inserir e editar países, cria-se uma única *Servlet*, `CountryEditServlet`, mapeada à *URL* `/countryEdit` através de `@WebServlet("/countryEdit")`, responsável por todas as alterações à tabela `countries`.
+Para inserir e editar países, cria-se uma única *Servlet*, `CountryEditServlet`, mapeada à *URL* `/countryedit` através de `@WebServlet("/countryedit")`, responsável por todas as alterações à tabela `countries`.
 
 No método `doPost`, a *Servlet* recebe o parâmetro `operation`, com um dos valores `insert`, `update` ou `delete`. Consoante o valor:
 
@@ -160,12 +162,14 @@ switch (operation) {
 
 Os casos `update` e `delete` seguem exatamente a mesma estrutura do caso `insert`: ler os parâmetros necessários do pedido, invocar o método correspondente do `DBDAO`, e responder com o código de estado apropriado da tabela acima.
 
+**Criação de utilizadores.** Criar também uma *Servlet* `UserCreateServlet`, mapeada à *URL* `/usercreate` através de `@WebServlet("/usercreate")`. No método `doPost`, lê os parâmetros `user` e `pass` (os mesmos do *login*), invoca `createUser()` do `DBDAO` e responde com `201` (`SC_CREATED`) se o utilizador for criado, ou com `400` (`SC_BAD_REQUEST`) se faltar um parâmetro ou o utilizador já existir, sempre com um corpo JSON.
+
 ### Passo 4.5: Criar Formulários HTML para Teste {#sec-apD4-passo5}
 
 Criar ficheiros HTML simples dentro de `src/main/webapp/`, tal como já feito para o *login* no [Apêndice E](apendiceD2.qmd). Por exemplo, o ficheiro para testar a operação `insert`:
 
 ```html
-<form method="POST" action="countryEdit">
+<form method="POST" action="countryedit">
   <input type="hidden" name="operation" value="insert">
   <input type="text" name="code" maxlength="2" required>
   <input type="text" name="name" required>
@@ -176,29 +180,54 @@ Criar ficheiros HTML simples dentro de `src/main/webapp/`, tal como já feito pa
 
 O campo escondido (`type="hidden"`), a primeira linha do formulário, é o que envia o parâmetro `operation` via POST para a *Servlet* — o utilizador não o vê, nem o edita.
 
-Implementar formulários semelhantes para todas as operações, tanto da tabela `countries` como da tabela `users`. Estes ficheiros servem apenas como clientes de teste da API.
+Implementar formulários semelhantes para todas as operações, tanto da tabela `countries` como da criação de utilizadores (`action="usercreate"`, com os campos `user` e `pass`). Estes ficheiros servem apenas como clientes de teste da API.
 
 ### Passo 4.6: Proteger os *Endpoints* com o Filtro {#sec-apD4-passo6}
 
 O `AuthenticationFilter` ([Apêndice F](apendiceD3.qmd)) deve passar a proteger também:
 
 - `/country`
-- `/countryEdit`
+- `/countryedit`
+- `/usercreate`
 - (opcionalmente) `/capital`
 
-Basta acrescentar estas *URLs* a `urlPatterns` no `@WebFilter` do Filtro. O *endpoint* de criação de utilizadores pode ficar sem proteção, só para efeitos de teste.
+Basta acrescentar estas *URLs* a `urlPatterns` no `@WebFilter` do Filtro. A criação de utilizadores fica protegida como os restantes *endpoints* de escrita: só quem já tem sessão iniciada pode criar novas contas. É por isso que o primeiro utilizador (`javaee`) é inserido diretamente na base de dados.
 
 ### Passo 4.7: Teste Integrado {#sec-apD4-passo7}
 
-1. Criar um utilizador
-2. Fazer *login*
-3. Inserir um novo país
-4. Consultar esse país através de `/country`
-5. Atualizar o país
-6. Remover o país
-7. Fazer *logout*
-8. Confirmar que o acesso volta a ser negado (`401`)
+1. Fazer *login* com o utilizador `javaee`
+2. Criar um novo utilizador através de `/usercreate`
+3. Fazer *logout* e *login* com o utilizador criado
+4. Inserir um novo país
+5. Consultar esse país através de `/country`
+6. Atualizar o país
+7. Remover o país
+8. Fazer *logout*
+9. Confirmar que o acesso volta a ser negado (`401`)
+
+### Passo 4.8: Guardar as Palavras-passe com *Hash* {#sec-apD4-passo8}
+
+Na versão final do projeto, a tabela `users` nunca guarda palavras-passe em texto simples: guarda só o seu *hash*, um resumo de tamanho fixo que não permite recuperar a palavra-passe original. No `DBDAO`:
+
+- `createUser()` calcula o *hash* da palavra-passe recebida e guarda-o;
+- `validateUserCredentials()` calcula o *hash* da palavra-passe recebida no *login* e compara-o com o que está guardado.
+
+O Java já traz o necessário, sem bibliotecas externas:
+
+```java
+private String hash(String password) {
+    try {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        byte[] resumo = md.digest(password.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(resumo);
+    } catch (NoSuchAlgorithmException e) {
+        throw new IllegalStateException(e);
+    }
+}
+```
+
+O utilizador `javaee`, inserido à mão, tem de passar a ficar também com o *hash* na coluna `password`; caso contrário, deixa de conseguir entrar. Uma melhoria possível é acrescentar um *sal* aleatório por utilizador (guardado junto do *hash*) ou usar um algoritmo próprio para palavras-passe, como o BCrypt: com SHA-256 simples, duas palavras-passe iguais dão o mesmo *hash*, o que facilita ataques com tabelas pré-calculadas.
 
 ### Conclusão {#sec-apD4-conclusao}
 
-Neste LAB, a API passa a usar dados reais, guardados numa base de dados relacional. A aplicação deixa de ser um protótipo estático e passa a ser um sistema dinâmico, com persistência de dados e operações CRUD completas. Este passo prepara o terreno para melhorias futuras de segurança (*hashing* de palavras-passe), validação mais rigorosa, e uma arquitetura sem estado — tema do [Apêndice H](apendiceD5.qmd).
+Neste LAB, a API passa a usar dados reais, guardados numa base de dados relacional. A aplicação deixa de ser um protótipo estático e passa a ser um sistema dinâmico, com persistência de dados e operações CRUD completas. Este passo prepara o terreno para melhorias futuras de segurança, validação mais rigorosa, e uma arquitetura sem estado — tema do [Apêndice H](apendiceD5.qmd).

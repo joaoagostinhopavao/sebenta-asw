@@ -288,7 +288,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#sec-apD4-step5-en" id="toc-sec-apD4-step5-en" class="nav-link" data-scroll-target="#sec-apD4-step5-en"><span class="header-section-number">G.1.5</span> Step 4.5: Create HTML Forms for Testing</a></li>
   <li><a href="#sec-apD4-step6-en" id="toc-sec-apD4-step6-en" class="nav-link" data-scroll-target="#sec-apD4-step6-en"><span class="header-section-number">G.1.6</span> Step 4.6: Protect the Endpoints with the Filter</a></li>
   <li><a href="#sec-apD4-step7-en" id="toc-sec-apD4-step7-en" class="nav-link" data-scroll-target="#sec-apD4-step7-en"><span class="header-section-number">G.1.7</span> Step 4.7: Integrated Testing</a></li>
-  <li><a href="#sec-apD4-conclusion-en" id="toc-sec-apD4-conclusion-en" class="nav-link" data-scroll-target="#sec-apD4-conclusion-en"><span class="header-section-number">G.1.8</span> Conclusion</a></li>
+  <li><a href="#sec-apD4-step8-en" id="toc-sec-apD4-step8-en" class="nav-link" data-scroll-target="#sec-apD4-step8-en"><span class="header-section-number">G.1.8</span> Step 4.8: Store Passwords as <em>Hashes</em></a></li>
+  <li><a href="#sec-apD4-conclusion-en" id="toc-sec-apD4-conclusion-en" class="nav-link" data-scroll-target="#sec-apD4-conclusion-en"><span class="header-section-number">G.1.9</span> Conclusion</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -344,7 +345,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>username</code> (<code>VARCHAR</code>, primary key)</li>
 <li><code>password</code> (<code>VARCHAR</code>)</li>
 </ul>
-<p>At this stage, purely to keep things simple, passwords may be stored as plain text. In a real application, they should be stored in <em>hashed</em> form (for example, SHA-256), never as plain text.</p>
+<p>Insert directly into the <code>users</code> table (for example, with an SQL statement) the user <code>javaee</code>, with the password <code>asw2026</code>, used in the previous LABs.</p>
+<p>At this stage, purely to keep things simple, passwords may be stored as plain text. But in a real application they are never stored that way, and in the final version of the project they must be stored in <em>hashed</em> form (see <a href="#sec-apD4-step8-en">Step 4.8</a>). For that reason, declare the <code>password</code> column with enough room (<code>VARCHAR(255)</code>).</p>
 </section>
 <section id="sec-apD4-step2-en" class="level3" data-number="G.1.2">
 <h3 data-number="G.1.2" class="anchored" data-anchor-id="sec-apD4-step2-en"><span class="header-section-number">G.1.2</span> Step 4.2: Configure JDBC and Update <code>DBDAO</code></h3>
@@ -409,11 +411,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Confirm that the user exists</li>
 <li>Validate the password</li>
 </ul>
-<p><strong>Security note</strong>: at this stage, for simplicity, direct comparison (plain text) may be used. Later, this should be implemented with <em>hashing</em> instead, both for storage and for validation.</p>
+<p><strong>Security note</strong>: at this stage, for simplicity, direct comparison (plain text) may be used. In the final version of the project, the same must be implemented with <em>hashing</em> instead, both for storage and for validation (see <a href="#sec-apD4-step8-en">Step 4.8</a>).</p>
 </section>
 <section id="sec-apD4-step4-en" class="level3" data-number="G.1.4">
 <h3 data-number="G.1.4" class="anchored" data-anchor-id="sec-apD4-step4-en"><span class="header-section-number">G.1.4</span> Step 4.4: Create a CRUD Endpoint Using POST and the <code>operation</code> Parameter</h3>
-<p>To insert and edit countries, a single <em>Servlet</em> is created, <code>CountryEditServlet</code>, mapped to the <code>/countryEdit</code> <em>URL</em> through <code>@WebServlet("/countryEdit")</code>, responsible for all changes to the <code>countries</code> table.</p>
+<p>To insert and edit countries, a single <em>Servlet</em> is created, <code>CountryEditServlet</code>, mapped to the <code>/countryedit</code> <em>URL</em> through <code>@WebServlet("/countryedit")</code>, responsible for all changes to the <code>countries</code> table.</p>
 <p>In the <code>doPost</code> method, the <em>Servlet</em> receives the <code>operation</code> parameter, with one of the values <code>insert</code>, <code>update</code> or <code>delete</code>. Depending on the value:</p>
 <ul>
 <li>Validate the required parameters</li>
@@ -480,11 +482,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-28"><a href="#cb5-28"></a>        <span class="cf">break</span><span class="op">;</span></span>
 <span id="cb5-29"><a href="#cb5-29"></a><span class="op">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The <code>update</code> and <code>delete</code> cases follow exactly the same structure as the <code>insert</code> case: read the parameters required by the request, invoke the corresponding <code>DBDAO</code> method, and respond with the appropriate status code from the table above.</p>
+<p><strong>User creation.</strong> Also create a <em>Servlet</em> <code>UserCreateServlet</code>, mapped to the <code>/usercreate</code> <em>URL</em> through <code>@WebServlet("/usercreate")</code>. In the <code>doPost</code> method, it reads the <code>user</code> and <code>pass</code> parameters (the same ones as <em>login</em>), invokes <code>DBDAO</code>’s <code>createUser()</code> and responds with <code>201</code> (<code>SC_CREATED</code>) if the user is created, or with <code>400</code> (<code>SC_BAD_REQUEST</code>) if a parameter is missing or the user already exists, always with a JSON body.</p>
 </section>
 <section id="sec-apD4-step5-en" class="level3" data-number="G.1.5">
 <h3 data-number="G.1.5" class="anchored" data-anchor-id="sec-apD4-step5-en"><span class="header-section-number">G.1.5</span> Step 4.5: Create HTML Forms for Testing</h3>
 <p>Create simple HTML files inside <code>src/main/webapp/</code>, just as was already done for <em>login</em> in <a href="../capitulos/apendiceD2.html">Appendix E</a>. For example, the file to test the <code>insert</code> operation:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb6-1"><a href="#cb6-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> method</span><span class="op">=</span><span class="st">"POST"</span><span class="ot"> action</span><span class="op">=</span><span class="st">"countryEdit"</span><span class="dt">&gt;</span></span>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource html number-lines code-with-copy"><code class="sourceCode html"><span id="cb6-1"><a href="#cb6-1"></a><span class="dt">&lt;</span><span class="kw">form</span><span class="ot"> method</span><span class="op">=</span><span class="st">"POST"</span><span class="ot"> action</span><span class="op">=</span><span class="st">"countryedit"</span><span class="dt">&gt;</span></span>
 <span id="cb6-2"><a href="#cb6-2"></a>  <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">"hidden"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"operation"</span><span class="ot"> value</span><span class="op">=</span><span class="st">"insert"</span><span class="dt">&gt;</span></span>
 <span id="cb6-3"><a href="#cb6-3"></a>  <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"code"</span><span class="ot"> maxlength</span><span class="op">=</span><span class="st">"2"</span><span class="ot"> required</span><span class="dt">&gt;</span></span>
 <span id="cb6-4"><a href="#cb6-4"></a>  <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">"text"</span><span class="ot"> name</span><span class="op">=</span><span class="st">"name"</span><span class="ot"> required</span><span class="dt">&gt;</span></span>
@@ -492,23 +495,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-6"><a href="#cb6-6"></a>  <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">"submit"</span><span class="dt">&gt;</span>Insert Country<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
 <span id="cb6-7"><a href="#cb6-7"></a><span class="dt">&lt;/</span><span class="kw">form</span><span class="dt">&gt;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The hidden field (<code>type="hidden"</code>), the form’s first line, is what sends the <code>operation</code> parameter via POST to the <em>Servlet</em> — the user does not see it, nor edit it.</p>
-<p>Implement similar forms for every operation, for both the <code>countries</code> table and the <code>users</code> table. These files serve only as test clients for the API.</p>
+<p>Implement similar forms for every operation, for both the <code>countries</code> table and user creation (<code>action="usercreate"</code>, with the <code>user</code> and <code>pass</code> fields). These files serve only as test clients for the API.</p>
 </section>
 <section id="sec-apD4-step6-en" class="level3" data-number="G.1.6">
 <h3 data-number="G.1.6" class="anchored" data-anchor-id="sec-apD4-step6-en"><span class="header-section-number">G.1.6</span> Step 4.6: Protect the Endpoints with the Filter</h3>
 <p><code>AuthenticationFilter</code> (<a href="../capitulos/apendiceD3.html">Appendix F</a>) must now also protect:</p>
 <ul>
 <li><code>/country</code></li>
-<li><code>/countryEdit</code></li>
+<li><code>/countryedit</code></li>
+<li><code>/usercreate</code></li>
 <li>(optionally) <code>/capital</code></li>
 </ul>
-<p>Simply add these <em>URLs</em> to <code>urlPatterns</code> in the Filter’s <code>@WebFilter</code>. The user-creation endpoint can be left unprotected, for testing purposes only.</p>
+<p>Simply add these <em>URLs</em> to <code>urlPatterns</code> in the Filter’s <code>@WebFilter</code>. User creation is protected like the other write <em>endpoints</em>: only someone who is already logged in can create new accounts. This is why the first user (<code>javaee</code>) is inserted directly into the database.</p>
 </section>
 <section id="sec-apD4-step7-en" class="level3" data-number="G.1.7">
 <h3 data-number="G.1.7" class="anchored" data-anchor-id="sec-apD4-step7-en"><span class="header-section-number">G.1.7</span> Step 4.7: Integrated Testing</h3>
 <ol type="1">
-<li>Create a user</li>
-<li><em>Log in</em></li>
+<li><em>Log in</em> as the <code>javaee</code> user</li>
+<li>Create a new user through <code>/usercreate</code></li>
+<li><em>Log out</em> and <em>log in</em> as the new user</li>
 <li>Insert a new country</li>
 <li>Look up that country through <code>/country</code></li>
 <li>Update the country</li>
@@ -517,9 +522,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Confirm that access is denied again (<code>401</code>)</li>
 </ol>
 </section>
-<section id="sec-apD4-conclusion-en" class="level3" data-number="G.1.8">
-<h3 data-number="G.1.8" class="anchored" data-anchor-id="sec-apD4-conclusion-en"><span class="header-section-number">G.1.8</span> Conclusion</h3>
-<p>In this LAB, the API starts using real data, stored in a relational database. The application stops being a static prototype and becomes a dynamic system, with data persistence and complete CRUD operations. This step lays the groundwork for future security improvements (password <em>hashing</em>), stricter validation, and a stateless architecture — the subject of <a href="../capitulos/apendiceD5.html">Appendix H</a>.</p>
+<section id="sec-apD4-step8-en" class="level3" data-number="G.1.8">
+<h3 data-number="G.1.8" class="anchored" data-anchor-id="sec-apD4-step8-en"><span class="header-section-number">G.1.8</span> Step 4.8: Store Passwords as <em>Hashes</em></h3>
+<p>In the final version of the project, the <code>users</code> table never stores plain-text passwords: it stores only their <em>hash</em>, a fixed-size digest from which the original password cannot be recovered. In <code>DBDAO</code>:</p>
+<ul>
+<li><code>createUser()</code> computes the <em>hash</em> of the password it receives and stores it;</li>
+<li><code>validateUserCredentials()</code> computes the <em>hash</em> of the password received at <em>login</em> and compares it with the stored one.</li>
+</ul>
+<p>Java already provides what is needed, with no external libraries:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource java number-lines code-with-copy"><code class="sourceCode java"><span id="cb7-1"><a href="#cb7-1"></a><span class="kw">private</span> <span class="bu">String</span> <span class="fu">hash</span><span class="op">(</span><span class="bu">String</span> password<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3"></a>        <span class="bu">MessageDigest</span> md <span class="op">=</span> <span class="bu">MessageDigest</span><span class="op">.</span><span class="fu">getInstance</span><span class="op">(</span><span class="st">"SHA-256"</span><span class="op">);</span></span>
+<span id="cb7-4"><a href="#cb7-4"></a>        <span class="dt">byte</span><span class="op">[]</span> digest <span class="op">=</span> md<span class="op">.</span><span class="fu">digest</span><span class="op">(</span>password<span class="op">.</span><span class="fu">getBytes</span><span class="op">(</span>StandardCharsets<span class="op">.</span><span class="fu">UTF_8</span><span class="op">));</span></span>
+<span id="cb7-5"><a href="#cb7-5"></a>        <span class="cf">return</span> HexFormat<span class="op">.</span><span class="fu">of</span><span class="op">().</span><span class="fu">formatHex</span><span class="op">(</span>digest<span class="op">);</span></span>
+<span id="cb7-6"><a href="#cb7-6"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="bu">NoSuchAlgorithmException</span> e<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7"></a>        <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">IllegalStateException</span><span class="op">(</span>e<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8"></a>    <span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9"></a><span class="op">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The <code>javaee</code> user, inserted by hand, must now also be stored with the <em>hash</em> in the <code>password</code> column; otherwise it can no longer log in. A possible improvement is to add a random <em>salt</em> per user (stored next to the <em>hash</em>) or to use an algorithm designed for passwords, such as BCrypt: with plain SHA-256, two equal passwords give the same <em>hash</em>, which makes attacks with precomputed tables easier.</p>
+</section>
+<section id="sec-apD4-conclusion-en" class="level3" data-number="G.1.9">
+<h3 data-number="G.1.9" class="anchored" data-anchor-id="sec-apD4-conclusion-en"><span class="header-section-number">G.1.9</span> Conclusion</h3>
+<p>In this LAB, the API starts using real data, stored in a relational database. The application stops being a static prototype and becomes a dynamic system, with data persistence and complete CRUD operations. This step lays the groundwork for future security improvements, stricter validation, and a stateless architecture — the subject of <a href="../capitulos/apendiceD5.html">Appendix H</a>.</p>
 
 
 </section>

@@ -22,7 +22,7 @@ Este LAB assume o *backend* com sessão construído nos LABs 1 a 4 ([Apêndice D
 <script src="js/paises.js"></script>
 ```
 
-Como as páginas passam a ser servidas pelo próprio Tomcat (e não abertas diretamente como ficheiro local), os pedidos `fetch()` podem usar *URLs* relativas simples, sem barra inicial — exatamente o mesmo padrão já usado nos formulários HTML dos LABs anteriores (`action="login"`, `action="countryEdit"`): resolvem-se automaticamente em relação à página atual, dentro do mesmo *host* e do mesmo contexto (`CapitaisAPI`), sem qualquer problema de origem cruzada (*CORS*).
+Como as páginas passam a ser servidas pelo próprio Tomcat (e não abertas diretamente como ficheiro local), os pedidos `fetch()` podem usar *URLs* relativas simples, sem barra inicial — exatamente o mesmo padrão já usado nos formulários HTML dos LABs anteriores (`action="login"`, `action="countryedit"`): resolvem-se automaticamente em relação à página atual, dentro do mesmo *host* e do mesmo contexto (`CapitaisAPI`), sem qualquer problema de origem cruzada (*CORS*).
 
 ### Passo 6.2: Um Pequeno Acrescento ao *Backend* — Listar os Códigos Disponíveis {#sec-apD6-passo2}
 
@@ -77,7 +77,7 @@ Esta *Servlet* não faz nada de novo do lado dos dados — reutiliza `getCountry
 Como esta listagem é, tal como os dados de cada país, informação reservada a utilizadores autenticados, acrescentar `/countrycodes` ao mapeamento do `AuthenticationFilter` ([Apêndice F](apendiceD3.qmd)):
 
 ```java
-@WebFilter(urlPatterns = {"/country", "/countrycodes", "/countryEdit"})
+@WebFilter(urlPatterns = {"/country", "/countrycodes", "/countryedit", "/usercreate"})
 ```
 
 Neste LAB assume-se que a proteção de `/capital` não foi ativada (ficou pública, tal como permitido — "opcionalmente" — no [Apêndice G](apendiceD4.qmd)): a página `capital.html` continua a funcionar sem *login*.
@@ -190,7 +190,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 ```
 
-Este `localStorage` é só uma conveniência para a interface — não é, de forma nenhuma, segurança real. Quem continua a decidir se um pedido a `/country`, `/countrycodes` ou `/countryEdit` é aceite é o `AuthenticationFilter`, do lado do servidor (ver [Apêndice F](apendiceD3.qmd)). Se alguém abrir as ferramentas de programador do *browser* e alterar manualmente este valor, o pior que acontece é ver um botão que não devia — os pedidos protegidos continuam, do lado do servidor, a responder `401`.
+Este `localStorage` é só uma conveniência para a interface — não é, de forma nenhuma, segurança real. Quem continua a decidir se um pedido a `/country`, `/countrycodes` ou `/countryedit` é aceite é o `AuthenticationFilter`, do lado do servidor (ver [Apêndice F](apendiceD3.qmd)). Se alguém abrir as ferramentas de programador do *browser* e alterar manualmente este valor, o pior que acontece é ver um botão que não devia — os pedidos protegidos continuam, do lado do servidor, a responder `401`.
 
 Já que `paises-editar.html` só faz sentido para quem tem sessão iniciada, acrescentar no início de `js/paises-editar.js` (ver [Passo 6.7](#sec-apD6-passo7)) uma verificação simples:
 
@@ -224,7 +224,7 @@ if (estaAutenticado()) {
       const tabela = document.querySelector("#tabela-paises");
       paises.forEach(function (pais) {
         const linha = document.createElement("tr");
-        linha.innerHTML = "<td>" + pais.code + "</td><td>" + pais.name + "</td><td>" + pais.capital + "</td>";
+        linha.innerHTML = "<td>" + pais.ccode + "</td><td>" + pais.country + "</td><td>" + pais.capital + "</td>";
         tabela.appendChild(linha);
       });
     });
@@ -280,7 +280,7 @@ document.querySelector("#form-capital").addEventListener("submit", function (eve
 Em `paises-editar.html`, dar `id`s aos três formulários (`form-inserir`, `form-atualizar`, `form-remover`) e acrescentar uma única zona de mensagens, partilhada pelos três:
 
 ```html
-<form class="row g-3 col-lg-6" method="POST" action="/countryEdit" id="form-inserir">
+<form class="row g-3 col-lg-6" method="POST" action="/countryedit" id="form-inserir">
   ...
 </form>
 ...
@@ -300,7 +300,7 @@ function submeterOperacao(formulario, mensagemSucesso) {
 
     const corpo = new URLSearchParams(new FormData(formulario));
 
-    fetch("countryEdit", {
+    fetch("countryedit", {
       method: "POST",
       body: corpo
     })

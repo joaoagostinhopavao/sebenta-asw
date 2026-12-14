@@ -426,7 +426,7 @@ From this shared *navbar*, four pages are built:
 - **Country listing** (`index.html`): a *Bootstrap* table, with a few countries fixed in the HTML as examples. In the LABs, this table becomes dynamically populated from the result of `/country`.
 - **Authentication** (`login.html`): a form with the fields `user` and `pass`, with the same names expected by the `/login` *endpoint*.
 - **Capital lookup** (`capital.html`): a simple form, with a single `countrycode` field.
-- **Country management** (`paises-editar.html`): three separate forms, one per operation, all pointing to the same `/countryEdit` *endpoint*, distinguished by the hidden `operation` field (see the note on this design in [Chapter 7](cap07.qmd)).
+- **Country management** (`paises-editar.html`): three separate forms, one per operation, all pointing to the same `/countryedit` *endpoint*, distinguished by the hidden `operation` field (see the note on this design in [Chapter 7](cap07.qmd)).
 
 These four pages, linked to one another by the shared navigation bar, already form a small, complete, working Web site, even with no server-side logic at all: it is possible to navigate between them, fill in the forms, and submit them. What is still missing is a server to answer those requests, and that is what the material in the following chapters will provide.
 

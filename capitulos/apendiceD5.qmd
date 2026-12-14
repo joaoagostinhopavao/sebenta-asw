@@ -47,8 +47,7 @@ Se estiver tudo correto, o servidor arranca sem erros.
 Criar uma nova classe `JwtUtil` (sugestão de pacote: `capitaisapi.security`). Esta classe deve centralizar as operações com JWT:
 
 - `String generateToken(String username)`
-- `boolean validateToken(String token)`
-- `String extractUsername(String token)` (opcional, mas útil)
+- `String validateToken(String token)` (devolve o nome do utilizador se o *token* for válido e não tiver expirado, ou `null` caso contrário)
 
 Requisitos de implementação para este LAB:
 
@@ -143,7 +142,7 @@ Regras de código de estado (recomendadas): parâmetros em falta → `400` (`SC_
 
 ### Passo 5.4: Criar um Filtro de Autenticação JWT {#sec-apD5-passo4}
 
-Criar um novo Filtro, por exemplo `JwtAuthenticationFilter` (o mesmo pacote do Filtro anterior serve, ver [Apêndice F](apendiceD3.qmd)). Mapeá-lo com `@WebFilter` aos *endpoints* que devem ficar protegidos, por exemplo `/country`, `/countryEdit` e, opcionalmente, `/capital`.
+Criar um novo Filtro, por exemplo `JwtAuthenticationFilter` (o mesmo pacote do Filtro anterior serve, ver [Apêndice F](apendiceD3.qmd)). Mapeá-lo com `@WebFilter` aos *endpoints* que devem ficar protegidos, por exemplo `/country`, `/countryedit`, `/usercreate` e, opcionalmente, `/capital`.
 
 Dentro de `doFilter`, o Filtro deve:
 

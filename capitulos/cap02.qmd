@@ -420,7 +420,7 @@ A partir desta *navbar* comum, constroem-se quatro páginas:
 - **Listagem de países** (`index.html`): uma tabela *Bootstrap*, com alguns países fixos no HTML a título de exemplo. Nos LABs, esta tabela passa a ser preenchida dinamicamente a partir do resultado de `/country`.
 - **Autenticação** (`login.html`): um formulário com os campos `user` e `pass`, com os mesmos nomes que o *endpoint* `/login` espera receber.
 - **Consulta de capital** (`capital.html`): um formulário simples, com um único campo `countrycode`.
-- **Gestão de países** (`paises-editar.html`): três formulários distintos, um por operação, todos a apontar para o mesmo *endpoint* `/countryEdit`, distinguidos pelo campo escondido `operation` (ver a nota sobre este desenho no [Capítulo 7](cap07.qmd)).
+- **Gestão de países** (`paises-editar.html`): três formulários distintos, um por operação, todos a apontar para o mesmo *endpoint* `/countryedit`, distinguidos pelo campo escondido `operation` (ver a nota sobre este desenho no [Capítulo 7](cap07.qmd)).
 
 Estas quatro páginas, ligadas entre si pela barra de navegação comum, constituem já um pequeno sítio Web completo e funcional, mesmo sem qualquer lógica do lado do servidor: é possível navegar entre elas, preencher os formulários e submetê-los. O que falta, ainda, é haver um servidor a responder a esses pedidos, e é isso que a matéria dos capítulos seguintes vai fornecer.
 

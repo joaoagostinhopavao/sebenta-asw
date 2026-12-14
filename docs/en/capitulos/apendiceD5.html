@@ -363,8 +363,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Create a new class <code>JwtUtil</code> (suggested package: <code>capitaisapi.security</code>). This class should centralise JWT operations:</p>
 <ul>
 <li><code>String generateToken(String username)</code></li>
-<li><code>boolean validateToken(String token)</code></li>
-<li><code>String extractUsername(String token)</code> (optional, but useful)</li>
+<li><code>String validateToken(String token)</code> (returns the username if the <em>token</em> is valid and has not expired, or <code>null</code> otherwise)</li>
 </ul>
 <p>Implementation requirements for this LAB:</p>
 <ul>
@@ -450,7 +449,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sec-apD5-step4-en" class="level3" data-number="H.1.5">
 <h3 data-number="H.1.5" class="anchored" data-anchor-id="sec-apD5-step4-en"><span class="header-section-number">H.1.5</span> Step 5.4: Create a JWT Authentication Filter</h3>
-<p>Create a new Filter, for example <code>JwtAuthenticationFilter</code> (the same package as the previous Filter works fine, see <a href="../capitulos/apendiceD3.html">Appendix F</a>). Map it with <code>@WebFilter</code> to the <em>endpoints</em> that should be protected, for example <code>/country</code>, <code>/countryEdit</code> and, optionally, <code>/capital</code>.</p>
+<p>Create a new Filter, for example <code>JwtAuthenticationFilter</code> (the same package as the previous Filter works fine, see <a href="../capitulos/apendiceD3.html">Appendix F</a>). Map it with <code>@WebFilter</code> to the <em>endpoints</em> that should be protected, for example <code>/country</code>, <code>/countryedit</code>, <code>/usercreate</code> and, optionally, <code>/capital</code>.</p>
 <p>Inside <code>doFilter</code>, the Filter should:</p>
 <ol type="1">
 <li>Read the <code>Authorization</code> header</li>

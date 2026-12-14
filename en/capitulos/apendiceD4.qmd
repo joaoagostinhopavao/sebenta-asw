@@ -24,7 +24,9 @@ Before touching any Java code, a relational database (MySQL or MariaDB) must fir
 - `username` (`VARCHAR`, primary key)
 - `password` (`VARCHAR`)
 
-At this stage, purely to keep things simple, passwords may be stored as plain text. In a real application, they should be stored in *hashed* form (for example, SHA-256), never as plain text.
+Insert directly into the `users` table (for example, with an SQL statement) the user `javaee`, with the password `asw2026`, used in the previous LABs.
+
+At this stage, purely to keep things simple, passwords may be stored as plain text. But in a real application they are never stored that way, and in the final version of the project they must be stored in *hashed* form (see [Step 4.8](#sec-apD4-step8-en)). For that reason, declare the `password` column with enough room (`VARCHAR(255)`).
 
 ### Step 4.2: Configure JDBC and Update `DBDAO` {#sec-apD4-step2-en}
 
@@ -97,11 +99,11 @@ From now on, *login* validation no longer compares against fixed values in the c
 - Confirm that the user exists
 - Validate the password
 
-**Security note**: at this stage, for simplicity, direct comparison (plain text) may be used. Later, this should be implemented with *hashing* instead, both for storage and for validation.
+**Security note**: at this stage, for simplicity, direct comparison (plain text) may be used. In the final version of the project, the same must be implemented with *hashing* instead, both for storage and for validation (see [Step 4.8](#sec-apD4-step8-en)).
 
 ### Step 4.4: Create a CRUD Endpoint Using POST and the `operation` Parameter {#sec-apD4-step4-en}
 
-To insert and edit countries, a single *Servlet* is created, `CountryEditServlet`, mapped to the `/countryEdit` *URL* through `@WebServlet("/countryEdit")`, responsible for all changes to the `countries` table.
+To insert and edit countries, a single *Servlet* is created, `CountryEditServlet`, mapped to the `/countryedit` *URL* through `@WebServlet("/countryedit")`, responsible for all changes to the `countries` table.
 
 In the `doPost` method, the *Servlet* receives the `operation` parameter, with one of the values `insert`, `update` or `delete`. Depending on the value:
 
@@ -160,12 +162,14 @@ switch (operation) {
 
 The `update` and `delete` cases follow exactly the same structure as the `insert` case: read the parameters required by the request, invoke the corresponding `DBDAO` method, and respond with the appropriate status code from the table above.
 
+**User creation.** Also create a *Servlet* `UserCreateServlet`, mapped to the `/usercreate` *URL* through `@WebServlet("/usercreate")`. In the `doPost` method, it reads the `user` and `pass` parameters (the same ones as *login*), invokes `DBDAO`'s `createUser()` and responds with `201` (`SC_CREATED`) if the user is created, or with `400` (`SC_BAD_REQUEST`) if a parameter is missing or the user already exists, always with a JSON body.
+
 ### Step 4.5: Create HTML Forms for Testing {#sec-apD4-step5-en}
 
 Create simple HTML files inside `src/main/webapp/`, just as was already done for *login* in [Appendix E](apendiceD2.qmd). For example, the file to test the `insert` operation:
 
 ```html
-<form method="POST" action="countryEdit">
+<form method="POST" action="countryedit">
   <input type="hidden" name="operation" value="insert">
   <input type="text" name="code" maxlength="2" required>
   <input type="text" name="name" required>
@@ -176,29 +180,54 @@ Create simple HTML files inside `src/main/webapp/`, just as was already done for
 
 The hidden field (`type="hidden"`), the form's first line, is what sends the `operation` parameter via POST to the *Servlet* — the user does not see it, nor edit it.
 
-Implement similar forms for every operation, for both the `countries` table and the `users` table. These files serve only as test clients for the API.
+Implement similar forms for every operation, for both the `countries` table and user creation (`action="usercreate"`, with the `user` and `pass` fields). These files serve only as test clients for the API.
 
 ### Step 4.6: Protect the Endpoints with the Filter {#sec-apD4-step6-en}
 
 `AuthenticationFilter` ([Appendix F](apendiceD3.qmd)) must now also protect:
 
 - `/country`
-- `/countryEdit`
+- `/countryedit`
+- `/usercreate`
 - (optionally) `/capital`
 
-Simply add these *URLs* to `urlPatterns` in the Filter's `@WebFilter`. The user-creation endpoint can be left unprotected, for testing purposes only.
+Simply add these *URLs* to `urlPatterns` in the Filter's `@WebFilter`. User creation is protected like the other write *endpoints*: only someone who is already logged in can create new accounts. This is why the first user (`javaee`) is inserted directly into the database.
 
 ### Step 4.7: Integrated Testing {#sec-apD4-step7-en}
 
-1. Create a user
-2. *Log in*
-3. Insert a new country
-4. Look up that country through `/country`
-5. Update the country
-6. Remove the country
-7. *Log out*
-8. Confirm that access is denied again (`401`)
+1. *Log in* as the `javaee` user
+2. Create a new user through `/usercreate`
+3. *Log out* and *log in* as the new user
+4. Insert a new country
+5. Look up that country through `/country`
+6. Update the country
+7. Remove the country
+8. *Log out*
+9. Confirm that access is denied again (`401`)
+
+### Step 4.8: Store Passwords as *Hashes* {#sec-apD4-step8-en}
+
+In the final version of the project, the `users` table never stores plain-text passwords: it stores only their *hash*, a fixed-size digest from which the original password cannot be recovered. In `DBDAO`:
+
+- `createUser()` computes the *hash* of the password it receives and stores it;
+- `validateUserCredentials()` computes the *hash* of the password received at *login* and compares it with the stored one.
+
+Java already provides what is needed, with no external libraries:
+
+```java
+private String hash(String password) {
+    try {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        byte[] digest = md.digest(password.getBytes(StandardCharsets.UTF_8));
+        return HexFormat.of().formatHex(digest);
+    } catch (NoSuchAlgorithmException e) {
+        throw new IllegalStateException(e);
+    }
+}
+```
+
+The `javaee` user, inserted by hand, must now also be stored with the *hash* in the `password` column; otherwise it can no longer log in. A possible improvement is to add a random *salt* per user (stored next to the *hash*) or to use an algorithm designed for passwords, such as BCrypt: with plain SHA-256, two equal passwords give the same *hash*, which makes attacks with precomputed tables easier.
 
 ### Conclusion {#sec-apD4-conclusion-en}
 
-In this LAB, the API starts using real data, stored in a relational database. The application stops being a static prototype and becomes a dynamic system, with data persistence and complete CRUD operations. This step lays the groundwork for future security improvements (password *hashing*), stricter validation, and a stateless architecture — the subject of [Appendix H](apendiceD5.qmd).
+In this LAB, the API starts using real data, stored in a relational database. The application stops being a static prototype and becomes a dynamic system, with data persistence and complete CRUD operations. This step lays the groundwork for future security improvements, stricter validation, and a stateless architecture — the subject of [Appendix H](apendiceD5.qmd).

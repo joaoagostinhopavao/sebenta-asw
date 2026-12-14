@@ -54,7 +54,7 @@ The first *endpoint* is a simple status checker, to confirm that the API is work
 2. In the window that opens, keep all fields at their pre-filled value, and name the class `StatusServlet`. Click `Finish`
 3. Eclipse generates the class skeleton. Map this *Servlet* to the `/status` *URL* through the `@WebServlet` annotation, directly above the class declaration (it becomes `@WebServlet("/status")`)
 4. Test the *Servlet*: in the file explorer, right-click the file containing the *Servlet*, `Run As > Run on Server`. Choose the Tomcat server of the same version used when creating the *Servlet*, and `Finish`. Within a few seconds, the *Servlet*'s result should appear in a *browser*
-5. Create a new *Servlet*, following the same process, in the same package, called `CountryCapital`, and change the `doGet` method to return a simple JSON message. This method is invoked whenever an HTTP `GET` request is made to the `/countrycapital` *URL*. To write this method according to HTTP requirements and good programming practice (see [Chapter 4](cap04.qmd)), replace all of `doGet()`'s code with this:
+5. Create a new *Servlet*, following the same process, in the same package, called `CountryCapital`, map it to the `/countrycapital` *URL* with `@WebServlet("/countrycapital")` (in lowercase, like `/status`; without this change Eclipse would use `/CountryCapital`), and change the `doGet` method to return a simple JSON message. This method is invoked whenever an HTTP `GET` request is made to the `/countrycapital` *URL*. To write this method according to HTTP requirements and good programming practice (see [Chapter 4](cap04.qmd)), replace all of `doGet()`'s code with this:
 
 ```java
 // Inside the doGet method of the CountryCapital Servlet
@@ -122,6 +122,6 @@ A new *Servlet* is now created that uses the DAO to return dynamic data. For tes
 
 1. Create a new *Servlet* `CountryServlet`, in the same package as the previous ones, mapped to `/country`
 2. In `DBDAO`, add a new method `CountryModel getCountry(String countrycode)`, meant to return all of a country's data (code, country name and capital name)
-3. Using a structure similar to `CapitalServlet`'s, in the `doGet` method, obtain a country's complete data and return the complete JSON structure, properly validated by the `CountryModel` POJO
+3. Using a structure similar to `CapitalServlet`'s, in the `doGet` method, obtain a country's complete data and return the complete JSON structure, properly validated by the `CountryModel` POJO, with the same keys as the `/countrycapital` *Servlet*: `country`, `capital` and `ccode`
 
 Note that the *Servlet* no longer manipulates isolated data (loose *Strings*), and instead works with a structured object — which improves readability, maintainability and data validation. The `getCountry()` method in `DBDAO` now centralises the aggregation of the data and encapsulates it in a structured model (POJO), reducing the *Servlet*'s responsibility.
